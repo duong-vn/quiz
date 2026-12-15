@@ -1,0 +1,4 @@
+server
+client
+quiz.db*
+__pycache__/

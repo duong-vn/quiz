@@ -1,0 +1,12 @@
+Giao thức nào cung cấp luồng byte tin cậy, đúng thứ tự?	UDP	TCP	IP	ARP	B
+Lời gọi nào chờ nhiều file descriptor cùng sẵn sàng?	fork	bind	poll	listen	C
+Khi recv trên TCP trả về 0 với bộ đệm khác rỗng, điều đó có nghĩa gì?	Peer đã đóng chiều gửi	Có một byte NUL	Cần gọi bind	Gói tin đang đến	A
+Tiến trình cha nhận được gì từ fork khi tạo con thành công?	0	-1	Socket mới	PID của tiến trình con	D
+Hàm nào đổi số nguyên 16 bit từ host byte order sang network byte order?	htonl	htons	ntohl	memcpy	B
+writev dùng để làm gì?	Ghi nhiều vùng nhớ theo thứ tự trong một lời gọi	Tạo nhiều kết nối	Chờ tín hiệu	Đóng socket	A
+Khi socket nonblocking chưa có dữ liệu, recv thường báo lỗi nào?	ENOENT	ECHILD	EAGAIN hoặc EWOULDBLOCK	EINVAL	C
+Đồng hồ nào thích hợp để đo thời lượng thi trên server?	CLOCK_REALTIME	Đồng hồ phía client	Ngày hệ thống	CLOCK_MONOTONIC	D
+Sau listen, server TCP gọi hàm nào để lấy socket kết nối với client?	connect	accept	bind	shutdown	B
+Các thread trong cùng tiến trình chia sẻ tài nguyên nào?	Stack riêng của mỗi thread	Giá trị errno của mỗi thread	Không gian địa chỉ	Thanh ghi CPU riêng	C
+Vì sao giao thức ứng dụng trên TCP cần quy định ranh giới thông điệp?	TCP không giữ ranh giới giữa các lần send	TCP luôn mất gói	TCP không có cổng	TCP chỉ gửi số nguyên	A
+Socketpair thường dùng cho mục đích nào?	Phân giải tên miền	Cấp địa chỉ IP	Định tuyến Internet	Tạo cặp socket đã kết nối để trao đổi nội bộ	D
