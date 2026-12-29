@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thi Trắc Nghiệm Trực Tuyến</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/favicon.svg" alt="" width="28" height="28">
+        <span class="brand-name">Thi Trắc Nghiệm</span>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="conn-badge" class="status-pill status-connecting" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="conn-text">Đang kết nối...</span>
+        </div>
+
+        <button type="button" id="btn-protocol" class="btn btn-ghost btn-sm" aria-expanded="false" aria-controls="protocol-drawer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          <span>Giao thức</span>
+        </button>
+
+        <div id="user-area" class="user-area" hidden>
+          <span class="user-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span id="user-name"></span>
+          </span>
+          <button type="button" id="btn-logout" class="btn btn-outline btn-sm">Đăng xuất</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="protocol-drawer" class="protocol-drawer" aria-label="Nhật ký giao thức" hidden>
+    <div class="protocol-inner">
+      <div class="protocol-head">
+        <h2>Nhật ký giao thức (dùng chung lệnh với terminal <code>./client</code>)</h2>
+        <button type="button" id="btn-clear-log" class="btn btn-ghost btn-sm">Xóa nhật ký</button>
+      </div>
+      <div id="protocol-log" class="protocol-log" aria-live="off"></div>
+    </div>
+  </section>
+
+  <div id="toast-bar" class="toast-bar" role="status" aria-live="polite" hidden></div>
+
+  <main class="page">
+    <!-- 1. AUTH VIEW -->
+    <section id="view-auth" class="view-auth" aria-labelledby="auth-heading">
+      <div class="auth-panel">
+        <div class="auth-header">
+          <h1 id="auth-heading">Đăng nhập phòng thi</h1>
+          <p class="muted">Kết nối trực tiếp tới cùng máy chủ TCP với ứng dụng terminal <code>./client</code>.</p>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Chế độ tài khoản">
+          <button type="button" id="tab-login" class="segmented-btn" aria-pressed="true">Đăng nhập</button>
+          <button type="button" id="tab-register" class="segmented-btn" aria-pressed="false">Đăng ký tài khoản</button>
+        </div>
+
+        <div id="auth-alert" class="alert" role="alert" hidden></div>
+
+        <form id="auth-form" novalidate>
+          <div class="field">
+            <label for="auth-user">Tên tài khoản <span class="req" aria-hidden="true">*</span></label>
+            <input
+              id="auth-user"
+              name="username"
+              type="text"
+              autocomplete="username"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              maxlength="32"
+              pattern="[A-Za-z0-9_]{1,32}"
+              enterkeyhint="next"
+              aria-describedby="auth-user-hint"
+              required
+            >
+            <span id="auth-user-hint" class="hint">1–32 ký tự chữ không dấu, số hoặc dấu gạch dưới (<code>_</code>).</span>
+          </div>
+
+          <div class="field">
+            <label for="auth-pass">Mật khẩu <span class="req" aria-hidden="true">*</span></label>
+            <div class="password-wrap">
+              <input
+                id="auth-pass"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                minlength="8"
+                maxlength="72"
+                enterkeyhint="done"
+                aria-describedby="auth-pass-hint"
+                required
+              >
+              <button type="button" id="btn-toggle-pass" class="pass-toggle" aria-pressed="false" aria-label="Hiện mật khẩu">
+                <svg class="icon-show" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="icon-hide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+            <span id="auth-pass-hint" class="hint">8–72 ký tự ASCII in được, không chứa khoảng trắng. Chỉ dùng mật khẩu thử nghiệm.</span>
+          </div>
+
+          <button type="submit" id="auth-submit" class="btn btn-primary btn-block">Đăng nhập</button>
+        </form>
+
+        <p class="auth-footnote">
+          Mỗi tài khoản chỉ đăng nhập một phiên cùng lúc. Không mở cổng ra Internet vì giao thức TCP/WS nội bộ chưa bật TLS.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. LOBBY VIEW -->
+    <section id="view-lobby" class="view-lobby" aria-labelledby="lobby-heading" hidden>
+      <div class="lobby-grid">
+        <div class="panel rooms-panel">
+          <div class="panel-head">
+            <div>
+              <h1 id="lobby-heading">Danh sách phòng thi</h1>
+              <p class="muted" id="lobby-summary">Đang tải danh sách phòng...</p>
+            </div>
+            <button type="button" id="btn-refresh-rooms" class="btn btn-outline btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span>Làm mới</span>
+            </button>
+          </div>
+
+          <div class="filter-bar" role="group" aria-label="Lọc trạng thái phòng">
+            <button type="button" class="chip" data-filter="ALL" aria-pressed="true">Tất cả</button>
+            <button type="button" class="chip" data-filter="WAITING" aria-pressed="false">Đang chờ</button>
+            <button type="button" class="chip" data-filter="RUNNING" aria-pressed="false">Đang thi</button>
+            <button type="button" class="chip" data-filter="FINISHED" aria-pressed="false">Đã kết thúc</button>
+          </div>
+
+          <div id="rooms-empty" class="empty-state" hidden>
+            <p class="empty-title">Chưa có phòng thi nào phù hợp</p>
+            <p class="muted">Tạo phòng thi công khai ở khung bên cạnh để mời người khác từ web hoặc terminal, hoặc bắt đầu luyện tập ngay.</p>
+          </div>
+
+          <div id="rooms-table-wrap" class="table-wrapper" tabindex="0" role="region" aria-labelledby="lobby-heading">
+            <table class="data-table rooms-table">
+              <thead>
+                <tr>
+                  <th scope="col">Mã</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col">Chủ phòng</th>
+                  <th scope="col">Đề thi</th>
+                  <th scope="col">Thí sinh</th>
+                  <th scope="col" class="col-action">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="rooms-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="panel create-panel" aria-labelledby="create-heading">
+          <h2 id="create-heading">Tạo đề mới</h2>
+          <p class="muted">Lập phòng thi công khai nhiều người hoặc tự luyện tập cá nhân.</p>
+
+          <div class="segmented" role="group" aria-label="Loại bài thi">
+            <button type="button" id="mode-create" class="segmented-btn" aria-pressed="true">Phòng thi</button>
+            <button type="button" id="mode-practice" class="segmented-btn" aria-pressed="false">Luyện tập</button>
+          </div>
+
+          <div id="create-alert" class="alert" role="alert" hidden></div>
+
+          <form id="create-form" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="cfg-count">Số câu hỏi</label>
+                <input id="cfg-count" name="count" type="number" inputmode="numeric" min="1" max="32" value="5" required>
+              </div>
+              <div class="field">
+                <label for="cfg-seconds">Thời gian (giây)</label>
+                <input id="cfg-seconds" name="seconds" type="number" inputmode="numeric" min="5" max="7200" value="60" required>
+              </div>
+            </div>
+
+            <div class="preset-row" aria-label="Cấu hình nhanh">
+              <button type="button" class="preset-btn" data-count="3" data-seconds="30">3 câu · 30s</button>
+              <button type="button" class="preset-btn" data-count="5" data-seconds="60">5 câu · 60s</button>
+              <button type="button" class="preset-btn" data-count="10" data-seconds="180">10 câu · 3p</button>
+            </div>
+
+            <p id="create-mode-note" class="hint">
+              Phòng công khai hiển thị trong danh sách. Chủ phòng cũng dự thi và nhấn bắt đầu khi đủ người.
+            </p>
+
+            <button type="submit" id="create-submit" class="btn btn-primary btn-block">Tạo phòng thi</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. WAITING ROOM VIEW -->
+    <section id="view-waiting" class="view-waiting" aria-labelledby="waiting-heading" hidden>
+      <div class="panel waiting-panel">
+        <div class="waiting-top">
+          <div>
+            <div class="waiting-title-row">
+              <h1 id="waiting-heading">Phòng thi #—</h1>
+              <span class="badge badge-waiting">Đang chờ bắt đầu</span>
+            </div>
+            <p id="waiting-desc" class="muted"></p>
+          </div>
+          <div class="waiting-code-box" aria-label="Mã phòng cho terminal">
+            <span class="code-label">Lệnh terminal</span>
+            <code id="waiting-cli-cmd">JOIN —</code>
+          </div>
+        </div>
+
+        <dl class="meta-strip">
+          <div class="meta-item">
+            <dt>Chủ phòng</dt>
+            <dd id="waiting-owner">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Số câu hỏi</dt>
+            <dd id="waiting-count" class="num">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Thời lượng</dt>
+            <dd id="waiting-seconds" class="num">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Thí sinh trong phòng</dt>
+            <dd id="waiting-size" class="num">—</dd>
+          </div>
+        </dl>
+
+        <div id="waiting-alert" class="alert" role="alert" hidden></div>
+
+        <div class="waiting-actions">
+          <button type="button" id="btn-start-room" class="btn btn-primary" hidden>Bắt đầu phát đề</button>
+          <button type="button" id="btn-leave-room" class="btn btn-danger-outline">Rời phòng</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. EXAM VIEW -->
+    <section id="view-exam" class="view-exam" aria-labelledby="exam-heading" hidden>
+      <div class="exam-bar">
+        <div class="exam-bar-left">
+          <h1 id="exam-heading">Bài thi</h1>
+          <span id="exam-progress-text" class="exam-progress num">Đã trả lời 0 / 0 câu</span>
+        </div>
+        <div class="exam-bar-right">
+          <div id="exam-timer" class="timer-pill num" aria-label="Thời gian còn lại">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span id="exam-timer-val">00:00</span>
+          </div>
+          <button type="button" id="btn-open-submit" class="btn btn-primary">Nộp bài</button>
+        </div>
+      </div>
+
+      <div id="exam-banner" class="alert alert-info" role="status" hidden></div>
+
+      <div class="exam-layout">
+        <article class="panel question-stage" aria-live="polite">
+          <div class="question-head">
+            <span id="q-index-label" class="q-badge num">Câu 1 / 1</span>
+            <span id="q-sync-label" class="sync-label">Chưa chọn đáp án</span>
+          </div>
+
+          <p id="q-stem" class="q-stem"></p>
+
+          <fieldset class="options-fieldset" id="q-options-fieldset">
+            <legend class="visually-hidden">Chọn một đáp án đúng</legend>
+            <div id="q-options" class="options-list"></div>
+          </fieldset>
+
+          <div class="question-nav">
+            <button type="button" id="btn-prev-q" class="btn btn-outline">Câu trước</button>
+            <span class="kbd-hint">Phím <code>A–D</code> chọn đáp án · <code>← →</code> chuyển câu</span>
+            <button type="button" id="btn-next-q" class="btn btn-outline">Câu tiếp theo</button>
+          </div>
+        </article>
+
+        <aside class="panel navigator-panel" aria-label="Danh sách câu hỏi">
+          <div class="nav-head">
+            <h2>Phiếu trả lời</h2>
+            <span id="nav-answered-count" class="muted num">0/0</span>
+          </div>
+          <div id="q-palette" class="q-palette"></div>
+          <div class="nav-legend">
+            <span><i class="swatch swatch-current"></i>Đang xem</span>
+            <span><i class="swatch swatch-done"></i>Đã trả lời</span>
+            <span><i class="swatch swatch-todo"></i>Chưa làm</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 5. RESULT VIEW -->
+    <section id="view-result" class="view-result" aria-labelledby="result-heading" hidden>
+      <div class="panel result-panel">
+        <div class="result-top">
+          <div>
+            <h1 id="result-heading">Kết quả bài làm</h1>
+            <p id="result-subtitle" class="muted"></p>
+          </div>
+          <div class="score-readout">
+            <span id="result-score" class="score-big num">0 / 0</span>
+            <span id="result-percent" class="score-pct num">0%</span>
+          </div>
+        </div>
+
+        <div id="result-board-section" class="result-board" hidden>
+          <h2>Bảng điểm phòng thi</h2>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Bảng điểm phòng thi">
+            <table class="data-table scores-table">
+              <thead>
+                <tr>
+                  <th scope="col">Hạng</th>
+                  <th scope="col">Thí sinh</th>
+                  <th scope="col">Số câu đúng</th>
+                  <th scope="col">Tỷ lệ</th>
+                </tr>
+              </thead>
+              <tbody id="result-scores-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" id="btn-back-lobby" class="btn btn-primary">Về danh sách phòng</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirm Submit Dialog -->
+  <dialog id="dialog-submit" class="modal" closedby="any" aria-labelledby="dialog-submit-title">
+    <h1 id="dialog-submit-title" class="modal-title">Xác nhận nộp bài</h1>
+    <p id="dialog-submit-body" class="modal-body"></p>
+    <form method="dialog" class="modal-actions">
+      <button value="cancel" class="btn btn-outline" autofocus>Quay lại kiểm tra</button>
+      <button value="confirm" class="btn btn-primary">Nộp bài ngay</button>
+    </form>
+  </dialog>
+
+  <!-- Room Scoreboard Dialog -->
+  <dialog id="dialog-scores" class="modal modal-wide" closedby="any" aria-labelledby="dialog-scores-title">
+    <div class="modal-head">
+      <h1 id="dialog-scores-title" class="modal-title">Bảng điểm phòng</h1>
+      <form method="dialog">
+        <button value="close" class="btn btn-ghost btn-sm" aria-label="Đóng bảng điểm">Đóng</button>
+      </form>
+    </div>
+    <p id="dialog-scores-meta" class="muted modal-meta"></p>
+    <div id="dialog-scores-empty" class="empty-state" hidden>
+      <p class="muted">Không có dữ liệu điểm cho phòng này.</p>
+    </div>
+    <div id="dialog-scores-wrap" class="table-wrapper" tabindex="0" role="region" aria-labelledby="dialog-scores-title">
+      <table class="data-table scores-table">
+        <thead>
+          <tr>
+            <th scope="col">Hạng</th>
+            <th scope="col">Thí sinh</th>
+            <th scope="col">Số câu đúng</th>
+            <th scope="col">Tỷ lệ</th>
+          </tr>
+        </thead>
+        <tbody id="dialog-scores-tbody"></tbody>
+      </table>
+    </div>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

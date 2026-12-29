@@ -1,6 +1,6 @@
 # Thi trắc nghiệm trực tuyến bằng TCP
 
-Đồ án Lập trình mạng, gồm hai chương trình C chạy trên Linux/WSL Ubuntu. Mỗi người dùng mở một client terminal. Server giữ đề, đáp án đúng, đồng hồ và quyền của chủ phòng. Client chỉ gửi lựa chọn, không gửi điểm hoặc thời gian tự tính.
+Đồ án Lập trình mạng, gồm server C và client terminal chạy trên Linux/WSL Ubuntu, nay tích hợp thêm **giao diện web (HTTP + WebSocket)** ngay trong cùng tiến trình `server` trên cùng một cổng TCP. Người dùng có thể thi bằng trình duyệt web, bằng client terminal `./client`, hoặc **kết hợp cả hai trong cùng phòng thi**. Server giữ đề, đáp án đúng, đồng hồ và quyền của chủ phòng. Client chỉ gửi lựa chọn, không gửi điểm hoặc thời gian tự tính.
 
 ## Chạy trên Windows bằng WSL
 
@@ -19,7 +19,13 @@ sudo apt install build-essential libsqlite3-dev libcrypt-dev python3
    ./server 5500
    ```
 
-2. Trong **mỗi** terminal WSL khác, mở một client:
+2. Mở **giao diện web** trên trình duyệt (Chrome/Edge trên Windows kết nối trực tiếp vào WSL localhost):
+
+   ```
+   http://127.0.0.1:5500
+   ```
+
+   Và/hoặc trong **mỗi** terminal WSL khác, mở client terminal như cũ (dùng chung cổng `5500` và cùng phòng thi với trình duyệt):
 
    ```bash
    cd /mnt/d/LTMMT/Project/quiz
@@ -49,7 +55,7 @@ sudo apt install build-essential libsqlite3-dev libcrypt-dev python3
 | `HW4/bai1/server.c` và `HW6/bai2/server.c`: `fork()` | `auth.c`: tiến trình con băm hoặc kiểm tra mật khẩu qua `socketpair()` | Hàm băm tốn CPU không chặn vòng lặp phòng thi. Tối đa bốn worker. Chỉ tiến trình cha ghi SQLite hoặc thay đổi phòng, không phải đồng bộ điểm giữa các process. |
 | `HW5/bai1/server.c`, `HW6/bai1/server.c`: `pthread_create()` | `client.c`: luồng nhận dữ liệu riêng, luồng chính đọc bàn phím | Bình vẫn nhận đề và kết quả ngay cả khi đang đứng ở lời nhắc. Pipe đánh thức luồng nhập khi server đóng kết nối. |
 | `20235694_HW7/HW7/Bai2/server.c`: ghép kênh bằng `select()`; `20235694_HW8/bai1/server.c`: `poll()` | `server.c`: `poll()` theo dõi listener, socket thí sinh và kênh trả kết quả của worker | Các phòng dùng chung một vòng lặp. Timeout lấy theo hạn gần nhất của đồng hồ monotonic, không cần client gửi lệnh kiểm tra hết giờ. |
-| `20235694_HW8/bai1/server.c`: socket không chặn, `writev()` và số byte đã gửi | `server.c`: hàng đợi vòng theo socket; `writev()` gửi hai phần khi dữ liệu quấn cuối bộ đệm | TCP có thể đọc gộp, đọc thiếu hoặc chỉ ghi một phần. Server giữ mảnh lệnh tới LF và giữ phần phản hồi chưa gửi cho lượt `POLLOUT` sau. |
+| `20235694_HW8/bai1/server.c`: socket không chặn, `writev()` và số byte đã gửi | `server.c`, `web.c`: hàng đợi vòng theo socket; `writev()` gửi hai phần khi dữ liệu quấn cuối bộ đệm; nhận diện tự động TCP thuần / HTTP tĩnh / WebSocket RFC 6455 trên cùng cổng | TCP có thể đọc gộp, đọc thiếu hoặc chỉ ghi một phần. Server phục vụ cả client terminal lẫn trình duyệt web trong cùng vòng lặp `poll()` không chặn. |
 
 `game.c` quản lý vòng đời phòng, chọn câu không lặp và chấm điểm. `store.c` dùng câu lệnh SQLite có bind tham số; điểm của cả phòng được ghi trong cùng một transaction. Tài khoản lưu dạng băm yescrypt có salt do libxcrypt sinh. Không sao chép cách lưu mật khẩu rõ trong một số bài tập cũ.
 
@@ -71,4 +77,4 @@ Từ WSL, trong thư mục đồ án:
 make test
 ```
 
-Bộ kiểm thử tạo ngân hàng một câu với đáp án biết trước, khởi động server loopback trong thư mục tạm, không dùng `quiz.db` đang demo. Các ca kiểm tra lệnh TCP bị chia/gộp, đăng nhập, luyện tập nộp sớm/hết giờ, quyền bắt đầu phòng, cấm vào muộn, công bố điểm theo hạn và tra cứu lại sau restart. Test không thay thế demo tương tác bằng hai terminal.
+Bộ kiểm thử gồm `test_quiz.py` (giao thức TCP thuần, tách/gộp gói, phòng thi, lưu trữ sau restart) và `test_web.py` (phục vụ HTTP tĩnh, bắt tay WebSocket RFC 6455, chặn cross-origin, và kiểm thử tương tác chéo giữa WebSocket + TCP trong cùng phòng thi). Cả hai đều chạy trên thư mục tạm, không đụng `quiz.db` đang demo.
